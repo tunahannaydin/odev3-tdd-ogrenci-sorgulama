@@ -18,6 +18,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 EMPTY_QUERY_MESSAGE = "Öğrenci numarası giriniz."
 FOUND_MESSAGE = "Öğrenci bulundu."
+NOT_FOUND_MESSAGE = "Öğrenci bulunamadı."
 
 
 @pytest.mark.browser
@@ -115,3 +116,12 @@ class StudentSearchFunctionalTests(unittest.TestCase):
         # "Öğrenci bulundu." mesajı ve Ada Deniz'in sonuç kartı görünür.
         self.assertEqual(self.message_text(), FOUND_MESSAGE)
         self.assert_result_card("20260001", "Ada Deniz")
+
+    def test_s4_unknown_number_shows_not_found_without_result_card(self):
+        # Kullanıcı kayıtlı olmayan 99999999 numarasını arar.
+        self.browser.get(self.base_url + "/")
+        self.search_for("99999999")
+
+        # "Öğrenci bulunamadı." mesajı görünür; sonuç kartı oluşturulmaz.
+        self.assertEqual(self.message_text(), NOT_FOUND_MESSAGE)
+        self.assert_no_result_card()

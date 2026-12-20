@@ -40,3 +40,9 @@ def test_s3_finds_matching_record_not_the_first_one(students, student_no, full_n
     result = find_student(students, student_no)
 
     assert result == {"student_no": student_no, "full_name": full_name}
+
+
+# --- S4: Kayıtlı olmayan numara → None --------------------------------------
+
+def test_s4_unknown_student_no_returns_none(students):
+    assert find_student(students, "99999999") is None

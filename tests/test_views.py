@@ -10,6 +10,7 @@ import pytest
 
 EMPTY_QUERY_MESSAGE = "Öğrenci numarası giriniz."
 FOUND_MESSAGE = "Öğrenci bulundu."
+NOT_FOUND_MESSAGE = "Öğrenci bulunamadı."
 RESULT_IDS = ("student-result", "result-student-no", "result-full-name")
 
 
@@ -200,3 +201,15 @@ def test_s3_result_card_is_not_fixed_to_first_record(client, student_no, full_na
     assert page.text_of("search-message") == FOUND_MESSAGE
     assert_result_card(page, student_no, full_name)
     assert "Ada Deniz" not in page.text_of("student-result")
+
+
+# --- S4: 99999999 → bulunamadı mesajı; sonuç kartı yok ----------------------
+
+def test_s4_not_found_message_for_unknown_number(client):
+    page = get_page(client, {"student_no": "99999999"})
+
+    assert page.text_of("search-message") == NOT_FOUND_MESSAGE
+
+
+def test_s4_no_result_card_for_unknown_number(client):
+    assert_no_result_card(get_page(client, {"student_no": "99999999"}))
