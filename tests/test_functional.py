@@ -1,8 +1,9 @@
-"""Selenium yaşam döngüsü çatısı; henüz test metodu yoktur.
+"""Selenium ile gerçek kullanıcı akışlarını denetleyen tarayıcı testleri.
 
-İlk tarayıcı testinizi bu sınıfa test_ ile başlayan bir metot olarak ekleyiniz.
-Metot yalnızca self alır; pytest fixture parametresi eklemeyiniz.
-Sunucuyu ayrı terminalde başlatınız. pytest sunucuyu kendiliğinden açmaz.
+Testler ayrı bir terminalde başlatılmış sunucuya bağlanır (varsayılan
+http://127.0.0.1:8000); pytest sunucuyu kendiliğinden açmaz. Her test kendi
+tarayıcısını açıp kapattığı için testler birbirinden bağımsızdır.
+Metotlar yalnızca self alır; pytest fixture parametresi eklenmez.
 """
 import os
 import unittest
@@ -10,7 +11,10 @@ import unittest
 import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
+
+EMPTY_QUERY_MESSAGE = "Öğrenci numarası giriniz."
 
 
 @pytest.mark.browser
@@ -39,5 +43,21 @@ class StudentSearchFunctionalTests(unittest.TestCase):
         if hasattr(self, "browser"):
             self.browser.quit()
 
-    # TODO: S1 için ilk test metodunuzu ekleyiniz; sonra akışları genişletiniz.
-    # self.browser, self.wait ve self.base_url hazırlıkta tanımlanır.
+    def test_s1_initial_page_shows_form_and_guidance_without_result(self):
+        # Kullanıcı sorgulama sayfasını ilk kez açar.
+        self.browser.get(self.base_url + "/")
+
+        # Sayfanın başlığında "Öğrenci Sorgulama" yazar.
+        heading = self.browser.find_element(By.TAG_NAME, "h1")
+        self.assertEqual(heading.text, "Öğrenci Sorgulama")
+
+        # Boş bir numara alanı ve arama düğmesi görünür.
+        search_box = self.browser.find_element(By.ID, "student-no")
+        self.assertTrue(search_box.is_displayed())
+        self.assertEqual(search_box.get_attribute("value"), "")
+        self.assertTrue(self.browser.find_element(By.ID, "search-button").is_displayed())
+
+        # Numara girmesi istenir; henüz sonuç kartı yoktur.
+        message = self.browser.find_element(By.ID, "search-message")
+        self.assertEqual(message.text, EMPTY_QUERY_MESSAGE)
+        self.assertEqual(self.browser.find_elements(By.ID, "student-result"), [])
