@@ -12,7 +12,7 @@ def find_student(students, student_no):
     Öğrenci numaralarının başındaki sıfırlar korunur.
     Kaynak liste, kayıtlar ve kayıt sırası değiştirilmez.
 
-    Bu taslakta uygulama kodu bilinçli olarak tamamlanmamıştır.
-    Önce beklenen davranışı tanımlayan bir test yazınız.
     """
-    raise NotImplementedError("Arama işlevini TDD adımlarıyla tamamlayınız.")
+    # S2: Mevcut tek testi geçiren en küçük adım. Diğer numaralar henüz
+    # testlerle tanımlanmadı; bu sabitleme S3'te ele alınacak.
+    return students[0]
