@@ -10,11 +10,14 @@ import unittest
 
 import pytest
 from selenium import webdriver
+from selenium.common.exceptions import WebDriverException
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 EMPTY_QUERY_MESSAGE = "Öğrenci numarası giriniz."
+FOUND_MESSAGE = "Öğrenci bulundu."
 
 
 @pytest.mark.browser
@@ -43,6 +46,44 @@ class StudentSearchFunctionalTests(unittest.TestCase):
         if hasattr(self, "browser"):
             self.browser.quit()
 
+    # --- Yardımcılar ----------------------------------------------------------
+
+    def search_for(self, student_no):
+        """Numarayı alana yazıp aramayı gönderir ve yeni sayfanın yüklenmesini bekler."""
+        search_box = self.browser.find_element(By.ID, "student-no")
+        search_box.clear()
+        search_box.send_keys(student_no)
+        self.browser.find_element(By.ID, "search-button").click()
+        self.wait_for_new_page(search_box)
+
+    def wait_for_new_page(self, old_element):
+        """Eski sayfadaki öğe bayatlayıp yeni sayfa yüklenene kadar bekler.
+
+        Sayfa geçişi sırasında ChromeDriver bazen StaleElementReferenceException
+        yerine genel bir WebDriverException ("Node with given id does not belong
+        to the document") döndürür; bekleme bu durumda kısa süre sonra yinelenir.
+        """
+        wait = WebDriverWait(self.browser, 5, ignored_exceptions=(WebDriverException,))
+        wait.until(EC.staleness_of(old_element))
+        wait.until(
+            lambda browser: browser.execute_script("return document.readyState")
+            == "complete"
+        )
+
+    def message_text(self):
+        return self.browser.find_element(By.ID, "search-message").text
+
+    def assert_result_card(self, student_no, full_name):
+        card = self.browser.find_element(By.ID, "student-result")
+        self.assertTrue(card.is_displayed())
+        self.assertEqual(card.find_element(By.ID, "result-student-no").text, student_no)
+        self.assertEqual(card.find_element(By.ID, "result-full-name").text, full_name)
+
+    def assert_no_result_card(self):
+        self.assertEqual(self.browser.find_elements(By.ID, "student-result"), [])
+
+    # --- Senaryolar -----------------------------------------------------------
+
     def test_s1_initial_page_shows_form_and_guidance_without_result(self):
         # Kullanıcı sorgulama sayfasını ilk kez açar.
         self.browser.get(self.base_url + "/")
@@ -61,3 +102,16 @@ class StudentSearchFunctionalTests(unittest.TestCase):
         message = self.browser.find_element(By.ID, "search-message")
         self.assertEqual(message.text, EMPTY_QUERY_MESSAGE)
         self.assertEqual(self.browser.find_elements(By.ID, "student-result"), [])
+
+    def test_s2_user_finds_ada_deniz_starting_from_first_visit(self):
+        # Kullanıcı sayfayı açar: numara girmesi istenir, sonuç kartı yoktur.
+        self.browser.get(self.base_url + "/")
+        self.assertEqual(self.message_text(), EMPTY_QUERY_MESSAGE)
+        self.assert_no_result_card()
+
+        # 20260001 yazar ve arama düğmesine basar.
+        self.search_for("20260001")
+
+        # "Öğrenci bulundu." mesajı ve Ada Deniz'in sonuç kartı görünür.
+        self.assertEqual(self.message_text(), FOUND_MESSAGE)
+        self.assert_result_card("20260001", "Ada Deniz")

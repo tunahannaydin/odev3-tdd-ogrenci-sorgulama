@@ -7,6 +7,7 @@ değil, ortak arayüz kurallarına bağlı kalır.
 from html.parser import HTMLParser
 
 EMPTY_QUERY_MESSAGE = "Öğrenci numarası giriniz."
+FOUND_MESSAGE = "Öğrenci bulundu."
 RESULT_IDS = ("student-result", "result-student-no", "result-full-name")
 
 
@@ -102,6 +103,16 @@ def assert_no_result_card(page):
         assert page.by_id(element_id) is None, f"id={element_id!r} DOM'da olmamalı"
 
 
+def assert_result_card(page, student_no, full_name):
+    """Sonuç kartında yalnızca beklenen öğrencinin numarası ve adı bulunur."""
+    card = page.by_id("student-result")
+    assert card is not None, "id='student-result' olan sonuç kartı yok"
+    assert page.text_of("result-student-no") == student_no
+    assert page.text_of("result-full-name") == full_name
+    assert page.by_id("result-student-no").is_inside(card)
+    assert page.by_id("result-full-name").is_inside(card)
+
+
 # --- S1: İlk açılış ----------------------------------------------------------
 
 def test_s1_page_heading(client):
@@ -154,3 +165,17 @@ def test_s1_guidance_message(client):
 
 def test_s1_no_result_card_on_first_visit(client):
     assert_no_result_card(get_page(client))
+
+
+# --- S2: 20260001 → Ada Deniz ------------------------------------------------
+
+def test_s2_found_message_for_known_number(client):
+    page = get_page(client, {"student_no": "20260001"})
+
+    assert page.text_of("search-message") == FOUND_MESSAGE
+
+
+def test_s2_result_card_shows_ada_deniz(client):
+    page = get_page(client, {"student_no": "20260001"})
+
+    assert_result_card(page, "20260001", "Ada Deniz")
