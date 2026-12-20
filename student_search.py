@@ -1,4 +1,4 @@
-"""Öğrencilerin testlerden başlayarak tamamlayacağı arama işlevi."""
+"""Öğrenci numarasıyla kayıt arayan işlev."""
 
 
 def find_student(students, student_no):
@@ -11,8 +11,8 @@ def find_student(students, student_no):
     eşleşmeyen numara için None döndürülür. Kısmi eşleşme yapılmaz.
     Öğrenci numaralarının başındaki sıfırlar korunur.
     Kaynak liste, kayıtlar ve kayıt sırası değiştirilmez.
-
     """
-    # S2: Mevcut tek testi geçiren en küçük adım. Diğer numaralar henüz
-    # testlerle tanımlanmadı; bu sabitleme S3'te ele alınacak.
-    return students[0]
+    for student in students:
+        if student["student_no"] == student_no:
+            return student
+    return None
