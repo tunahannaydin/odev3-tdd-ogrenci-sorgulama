@@ -23,3 +23,20 @@ def test_s2_finds_ada_deniz_by_student_no(students):
     result = find_student(students, "20260001")
 
     assert result == {"student_no": "20260001", "full_name": "Ada Deniz"}
+
+
+# --- S3: 20260002 → Ege Kaya; sonuç ilk kayda sabitlenmez ------------------
+
+@pytest.mark.parametrize(
+    ("student_no", "full_name"),
+    [
+        ("20260002", "Ege Kaya"),
+        ("20260003", "İpek Şen"),
+        ("02026004", "Oğuz Eren"),  # baştaki sıfır korunur
+    ],
+    ids=["20260002", "20260003", "02026004"],
+)
+def test_s3_finds_matching_record_not_the_first_one(students, student_no, full_name):
+    result = find_student(students, student_no)
+
+    assert result == {"student_no": student_no, "full_name": full_name}

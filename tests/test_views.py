@@ -6,6 +6,8 @@ değil, ortak arayüz kurallarına bağlı kalır.
 """
 from html.parser import HTMLParser
 
+import pytest
+
 EMPTY_QUERY_MESSAGE = "Öğrenci numarası giriniz."
 FOUND_MESSAGE = "Öğrenci bulundu."
 RESULT_IDS = ("student-result", "result-student-no", "result-full-name")
@@ -179,3 +181,22 @@ def test_s2_result_card_shows_ada_deniz(client):
     page = get_page(client, {"student_no": "20260001"})
 
     assert_result_card(page, "20260001", "Ada Deniz")
+
+
+# --- S3: 20260002 → Ege Kaya; sonuç ilk kayda sabitlenmez ------------------
+
+@pytest.mark.parametrize(
+    ("student_no", "full_name"),
+    [
+        ("20260002", "Ege Kaya"),
+        ("20260003", "İpek Şen"),
+        ("02026004", "Oğuz Eren"),
+    ],
+    ids=["20260002", "20260003", "02026004"],
+)
+def test_s3_result_card_is_not_fixed_to_first_record(client, student_no, full_name):
+    page = get_page(client, {"student_no": student_no})
+
+    assert page.text_of("search-message") == FOUND_MESSAGE
+    assert_result_card(page, student_no, full_name)
+    assert "Ada Deniz" not in page.text_of("student-result")
