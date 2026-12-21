@@ -14,5 +14,6 @@ def find_student(students, student_no):
     """
     for student in students:
         if student["student_no"] == student_no:
-            return student
+            # Kopya döndürülür; çağıranın yaptığı değişiklik kaynağa yansımaz.
+            return dict(student)
     return None
