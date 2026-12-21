@@ -1,54 +1,41 @@
 # Rapor Tabloları
 
-Köşeli parantezli alanlar gerçek çalışma sonuçları ve GitHub bağlantılarıyla
-doldurulmalıdır. Aşağıdaki örnek satırlar yapılmış bir çalışmayı temsil etmez.
+Grup numarası: 6  
+Public GitHub deposu: https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama  
+Ortam: Python 3.12.10; Django 5.2.19, pytest 8.4.2, pytest-django 4.14.0, selenium 4.52.0; Google Chrome 159; Windows 11 Pro  
+Son test komutu: `python -m pytest -v` (sunucu `python manage.py runserver 127.0.0.1:8000` ile çalışırken), sonuç: 39 passed (21.12.2026 18:54)
 
-Grup numarası: [Grup]  
-Public GitHub deposu: [Tam depo adresi]  
-Ortam: [Python, paketler ve tarayıcı sürümleri]  
-Son test komutu: [Çalıştırılan komut]
-
-Teslim edilen kod ve testler, GitHub'daki projeyle uyumlu olmalıdır.
+Teslim edilen kod ve testler, GitHub'daki son sürümle aynıdır.
 
 ## 1. Senaryolar, testler ve son durum
 
-S1 ve E1 satırları örnek yazım içerir. Aynı senaryoyu doğrulayan birden fazla test
-aynı satırda gösterilebilir. S1 satırında grubun eklediği testler belirtilir.
-
-| Senaryo | Beklenen sonuç | Test adı / araç | Sonuç |
-|---|---|---|---|
-| S1 — örnek yazım | Form ve `Öğrenci numarası giriniz.` mesajı görünür; sonuç kartı yoktur. | [Kendi S1 görünüm testiniz] / pytest-django; [kendi S1 tarayıcı testiniz] / Selenium | [Son çalıştırmadaki gerçek sonuç; çalıştırmadan “geçti” yazmayınız.] |
-| S2 | `20260001` için Ada Deniz ve numarası görünür. | [Birim, görünüm, tarayıcı test adları] | [Gerçek sonuç] |
-| S3 | `20260002` için Ege Kaya görünür. | [Birim ve görünüm test adları] | [Gerçek sonuç] |
-| S4 | `99999999` için `None`; bulunamadı mesajı, sonuç kartı yok. | [Birim, görünüm, tarayıcı test adları] | [Gerçek sonuç] |
-| S5 | `2026` tam numarayla eşleşmez; `None`. | [Birim test adı] | [Gerçek sonuç] |
-| S6 | Boş sorgu için `None`; numara girme mesajı, sonuç kartı yok. | [Birim ve görünüm test adları] | [Gerçek sonuç] |
-| S7 | Aynı tarayıcıda `20260001 → 20260002 → 99999999`; sonuç yenilenir, son adımda eski kart kalmaz. | [Tarayıcı test adı] | [Gerçek sonuç] |
-| S8 | Kaynak liste, kayıtlar ve sıra korunur; tekrar sorgu aynı sonucu verir. | [Birim test adı] | [Gerçek sonuç] |
-| E1 — yalnız örnek seçim | Dış boşluklar temizlenirse ` 20260001 ` için Ada Deniz bulunur; yalnız boşluk girilmesi boş sorgu sayılır. [Kendi seçiminizle değiştiriniz.] | [Seçtiğiniz davranışı sınayan gerçek test adları / araçları] | [Son çalıştırmadaki gerçek sonuç] |
+| Senaryo | Beklenen sonuç | Test adı / araç | Gözlenen sonuç |
+| --- | --- | --- | --- |
+| S1 | İlk açılışta `Öğrenci Sorgulama` başlığı, GET formu (`student-no` alanı, `search-button`) ve `Öğrenci numarası giriniz.` mesajı görünür; sonuç kartı DOM'da yoktur. | Görünüm / pytest-django client: `test_s1_page_heading`, `test_s1_heading_is_shown_as_h1`, `test_s1_search_form_sends_get_request_to_root`, `test_s1_student_number_field`, `test_s1_search_button`, `test_s1_guidance_message`, `test_s1_no_result_card_on_first_visit`<br>Tarayıcı / Selenium + Chrome: `test_s1_initial_page_shows_form_and_guidance_without_result` | 8/8 test geçti (görünüm 7, tarayıcı 1); son çalıştırma 21.12.2026 18:54 |
+| S2 | `20260001` için `find_student` Ada Deniz kaydını döndürür; sayfada `Öğrenci bulundu.` mesajı ve kartta ad ile numara görünür. | Birim / pytest: `test_s2_finds_ada_deniz_by_student_no`<br>Görünüm / pytest-django client: `test_s2_found_message_for_known_number`, `test_s2_result_card_shows_ada_deniz`<br>Tarayıcı / Selenium + Chrome: `test_s2_user_finds_ada_deniz_starting_from_first_visit` | 4/4 test geçti (birim 1, görünüm 2, tarayıcı 1); son çalıştırma 21.12.2026 18:54 |
+| S3 | `20260002` için Ege Kaya döner ve kartta görünür; sonuç ilk kayda sabitlenmez (`20260003` ve baştaki sıfırı korunan `02026004` de doğru bulunur). | Birim / pytest: `test_s3_finds_matching_record_not_the_first_one`<br>Görünüm / pytest-django client: `test_s3_result_card_is_not_fixed_to_first_record` | 6/6 test geçti (birim 3, görünüm 3); son çalıştırma 21.12.2026 18:54 |
+| S4 | `99999999` için `None` döner; `Öğrenci bulunamadı.` görünür, sonuç kartı yoktur. | Birim / pytest: `test_s4_unknown_student_no_returns_none`<br>Görünüm / pytest-django client: `test_s4_not_found_message_for_unknown_number`, `test_s4_no_result_card_for_unknown_number`<br>Tarayıcı / Selenium + Chrome: `test_s4_unknown_number_shows_not_found_without_result_card` | 4/4 test geçti (birim 1, görünüm 2, tarayıcı 1); son çalıştırma 21.12.2026 18:54 |
+| S5 | `2026` için `None` döner; `2026000`, `0001` ve baştaki sıfırı atılmış `2026004` gibi kısmi numaralar da eşleşme sayılmaz. | Birim / pytest: `test_s5_partial_student_no_is_not_a_match` | 4/4 test geçti (birim 4); son çalıştırma 21.12.2026 18:54 |
+| S6 | Boş sorguda `None` döner; `Öğrenci numarası giriniz.` görünür, sonuç kartı yoktur. | Birim / pytest: `test_s6_empty_query_returns_none`<br>Görünüm / pytest-django client: `test_s6_empty_query_shows_guidance_message`, `test_s6_no_result_card_for_empty_query` | 3/3 test geçti (birim 1, görünüm 2); son çalıştırma 21.12.2026 18:54 |
+| S7 | Aynı tarayıcı oturumunda `20260001 → 20260002 → 99999999` sorgularında kart her adımda güncellenir; son sorguda önceki kart kaldırılır. | Tarayıcı / Selenium + Chrome: `test_s7_consecutive_searches_update_result_in_same_session` | 1/1 test geçti (tarayıcı 1); son çalıştırma 21.12.2026 18:54 |
+| S8 | Sorgular kaynak listeyi, kayıtları ve sırayı değiştirmez; aynı sorgunun tekrarı aynı sonucu verir; dönen kaydın değiştirilmesi kaynağı etkilemez. | Birim / pytest: `test_s8_queries_do_not_change_source_records_or_order`, `test_s8_repeated_query_returns_same_result`, `test_s8_changing_returned_record_does_not_change_source` | 5/5 test geçti (birim 5); son çalıştırma 21.12.2026 18:54 |
+| E1 | Numaranın çevresindeki boşluklar yok sayılır: `"  20260001  "` için Ada Deniz, `" 02026004"` için Oğuz Eren bulunur; yalnızca boşluktan oluşan sorgu boş sorgu sayılır (yönlendirme mesajı, kart yok). | Görünüm / pytest-django client: `test_e1_spaces_around_number_are_ignored`, `test_e1_whitespace_only_query_counts_as_empty`<br>Tarayıcı / Selenium + Chrome: `test_e1_spaces_around_number_are_ignored` | 4/4 test geçti (görünüm 3, tarayıcı 1); son çalıştırma 21.12.2026 18:54 |
 
 ## 2. İki RED–GREEN döngüsü
 
-Grubun gerçekleştirdiği iki döngü için ilgili GitHub commit bağlantıları ve
-sonuçlar yazılır. S1 ve S2 aşağıda yalnız örnek olarak kullanılmıştır.
-
-| Senaryo | RED commit bağlantısı ve başarısızlık nedeni | GREEN commit bağlantısı ve sonuç |
-|---|---|---|
-| S1 — örnek | [Gerçek bağlantı] — [Eklenen testte gözlenen eksik davranış] | [Gerçek bağlantı] — [Testi geçiren değişiklik ve sonuç] |
-| S2 — örnek | [Gerçek bağlantı] — [Beklenen kaydın neden bulunamadığı] | [Gerçek bağlantı] — [Doğru kaydı döndüren değişiklik ve sonuç] |
+| Senaryo | RED commit'i ve başarısızlık nedeni | GREEN commit'i ve sonuç |
+| --- | --- | --- |
+| S1 | [`a1b2953`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/a1b29539b34b2878a588a62e460a4ea4c1a0d223) (Tunahan Aydın) — Uygulama kodundan önce yazılan S1 testleri çalıştırıldı (7 failed, 1 passed). Hazır başlık testi, eklenen görünüm testleri ve Selenium testi başarısız oldu: sayfa hâlâ `Başlangıç sayfası` başlığını gösteriyordu; GET formu, `student-no` alanı, `search-button` ve `search-message` yoktu. Kart yokluğu kontrolü başlangıç sayfasında da geçiyordu. | [`5e7144f`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/5e7144fb445fbe26a7f886ff2c0ba8279bf7fb8f) (Tunahan Aydın) — Görünüm yönlendirme mesajını şablona aktardı; şablona `Öğrenci Sorgulama` başlığı, `/` adresine GET gönderen form, `student-no` alanı, `search-button` ve `search-message` eklendi. Aynı testler beklentiler değiştirilmeden geçti (8 passed). |
+| S3 | [`d103f93`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/d103f931d3a854098e744bf833eb2e3a001cd6aa) (alidumn) — S2'de testi geçiren en küçük kod (`return students[0]`) her numara için Ada Deniz'i döndürüyordu. `20260002`, `20260003` ve `02026004` için birim ve görünüm testleri ilk kaydı aldı ve başarısız oldu (6 failed, 12 passed). | [`76ed49a`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/76ed49ad3ec2e1ad467130cd66c4a6f1a8dfc3e9) (alidumn) — `find_student` listeyi dolaşıp numarayı `==` ile tam eşleştirecek, eşleşme yoksa `None` döndürecek biçimde yazıldı; önceki senaryoların testleriyle birlikte tümü geçti (18 passed). |
 
 ## 3. Üyeler, GitHub hesapları ve katkılar
 
-Grubun 4–5 üyesinin tamamı tabloda yer almalıdır. Somut katkı test, uygulama veya
-kod incelemesiyle ilişkilendirilir. Eşli çalışmada üyelerin rolleri açıklanır.
+| Ad soyad / öğrenci no | GitHub hesabı | Somut katkı | Commit bağlantısı |
+| --- | --- | --- | --- |
+| Tunahan Aydın / 240229029 | [tunahannaydin](https://github.com/tunahannaydin) | başlangıç projesini depoya ekledi (Initial project)<br>S1 görünüm testleri ve S1 tarayıcı testi (RED)<br>S1 başlangıç ekranı (başlık, GET formu, numara alanı, düğme, mesaj) (GREEN)<br>rapor (RAPOR_TABLOLARI.md, rapor.pdf), son toplu test ve teslim paketi; bu rapor ayrı bir [DOC] commit'iyle eklendi<br>Eşli çalışma: 1. oturumda (Initial project, S1) sürücü, gözlemci Doğukan Öksüz; 5. oturumda (S8, E1, README) Özay Özbayrak adlı üyenin gözlemcisi ve kod inceleyicisi; raporu ve teslim paketini hazırladı. | [`d0ff6a4`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/d0ff6a474ade4c10f5a9a95e3c0dab941ca9f723)<br>[`a1b2953`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/a1b29539b34b2878a588a62e460a4ea4c1a0d223)<br>[`5e7144f`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/5e7144fb445fbe26a7f886ff2c0ba8279bf7fb8f) |
+| Doğukan Öksüz / 240229059 | [oksuzdogukan](https://github.com/oksuzdogukan) | S2 `find_student` birim testi (RED)<br>`find_student` için en küçük adım (GREEN)<br>S2 sonuç kartı görünüm ve tarayıcı testleri (RED)<br>sonuç kartını gösteren görünüm ve şablon (GREEN)<br>Eşli çalışma: 2. oturumda (S2) sürücü, gözlemci Ali Duman; 1. oturumda (Initial project, S1) Tunahan Aydın adlı üyenin gözlemcisi ve kod inceleyicisi. | [`5256f1a`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/5256f1a28a121c0178d96b5460f618087cbb245f)<br>[`058938f`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/058938faf2fe0bedcaeb2fd2a1e355b0172986c5)<br>[`fda8808`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/fda880866aafa8d361c52b9463a3fc04ad7c0766)<br>[`f93d6be`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/f93d6be5a03f174f75592b18e35d7104a43b5c45) |
+| Ali Duman / 230229027 | [alidumn2](https://github.com/alidumn2) | S3 birim ve görünüm testleri (sonuç ilk kayda sabitlenmez) (RED)<br>`find_student`'ta tam eşleşme araması (GREEN)<br>S4 birim, görünüm ve tarayıcı testleri (RED)<br>bulunamadı mesajı (GREEN)<br>Eşli çalışma: 3. oturumda (S3, S4) sürücü, gözlemci Fatma Zehra Öztürk; 2. oturumda (S2) Doğukan Öksüz adlı üyenin gözlemcisi ve kod inceleyicisi. | [`d103f93`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/d103f931d3a854098e744bf833eb2e3a001cd6aa)<br>[`76ed49a`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/76ed49ad3ec2e1ad467130cd66c4a6f1a8dfc3e9)<br>[`0b67462`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/0b67462b731fa5087a281accf4cd7f5403522e10)<br>[`5a7e964`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/5a7e964e909e810cbe210c546a423f0b657fabca) |
+| Fatma Zehra Öztürk / 260229081 | [Fatmazehraozturk](https://github.com/Fatmazehraozturk) | S5 kısmi numara birim testleri (ilk çalıştırmada geçti) ve mutasyon kontrolü<br>S6 boş sorgu birim ve görünüm testleri (RED)<br>boş sorguda yönlendirme mesajı (GREEN)<br>S7 ardışık sorgu tarayıcı testi (ilk çalıştırmada geçti) ve mutasyon kontrolü<br>Eşli çalışma: 4. oturumda (S5, S6, S7) sürücü, gözlemci Özay Özbayrak; 3. oturumda (S3, S4) Ali Duman adlı üyenin gözlemcisi ve kod inceleyicisi. | [`0e18f7d`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/0e18f7d133fabc26407ec75ed7866f2805510b91)<br>[`dae4e13`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/dae4e13855f8715057b3dd46aa6dc61060c28b23)<br>[`7626e5c`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/7626e5cff315f181c4dfc201fb279c0751fed27e)<br>[`c9b9747`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/c9b97472a8e3f5e71f19fe86af0dad5ae05f4171) |
+| Özay Özbayrak / 260229082 | [ozayozbayrak](https://github.com/ozayozbayrak) | S8 kaynak kayıtların korunması birim testleri (RED)<br>`find_student` kaydın kopyasını döndürür (GREEN)<br>E1 boşluklu numara görünüm ve tarayıcı testleri (RED)<br>sorgudaki dış boşlukların temizlenmesi (GREEN)<br>kısa çalıştırma README'si<br>Eşli çalışma: 5. oturumda (S8, E1, README) sürücü, gözlemci Tunahan Aydın; 4. oturumda (S5, S6, S7) Fatma Zehra Öztürk adlı üyenin gözlemcisi ve kod inceleyicisi. | [`df962cd`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/df962cd489b3ac827b595729a6bd2eb107e47d67)<br>[`c44852c`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/c44852c9cddf067ac2a7399c2801ee68958d5323)<br>[`72b1ee7`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/72b1ee7815ad039f276412d73277eccb6b8708ec)<br>[`e7eeda7`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/e7eeda747df6c51f85c387699362ea1eca6820a2)<br>[`cc510ad`](https://github.com/tunahannaydin/odev3-tdd-ogrenci-sorgulama/commit/cc510adb002f62776343ddfafa8dd2b81a4972a9) |
 
-| Ad soyad | Öğrenci numarası | GitHub kullanıcı adı | Somut katkı | Commit bağlantısı |
-|---|---|---|---|---|
-| [Üye 1] | [Numara] | [Hesap] | [Örn. kendi S1 testleri ve ilgili kod; gerçek katkınızla değiştiriniz.] | [Gerçek bağlantı] |
-| [Üye 2] | [Numara] | [Hesap] | [Gerçek katkı] | [Gerçek bağlantı] |
-| [Üye 3] | [Numara] | [Hesap] | [Gerçek katkı] | [Gerçek bağlantı] |
-| [Üye 4] | [Numara] | [Hesap] | [Gerçek katkı] | [Gerçek bağlantı] |
-| [Varsa üye 5] | [Numara] | [Hesap] | [Gerçek katkı] | [Gerçek bağlantı] |
-
-Tablolar bir uygulama görüntüsü, bir RED–GREEN karşılaştırması ve son toplu test
-çıktısıyla desteklenir. Her test için ayrı ekran görüntüsü gerekmez.
+Tablolar, `rapor.pdf` içindeki uygulama görüntüleri, S1 RED–GREEN karşılaştırması ve son toplu test çıktısıyla desteklenmektedir.
