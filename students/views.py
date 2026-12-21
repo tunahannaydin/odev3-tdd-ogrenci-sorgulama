@@ -9,10 +9,21 @@ NOT_FOUND_MESSAGE = "Öğrenci bulunamadı."
 
 
 def search(request):
-    """GET ile gelen öğrenci numarasını arar ve sonucu gösterir."""
-    context = {"message": EMPTY_QUERY_MESSAGE, "student": None}
-    if "student_no" in request.GET:
-        student = find_student(STUDENTS, request.GET["student_no"])
-        context["student"] = student
-        context["message"] = FOUND_MESSAGE if student is not None else NOT_FOUND_MESSAGE
-    return render(request, "students/search.html", context)
+    """GET ile gelen öğrenci numarasını arar ve sonucu gösterir.
+
+    İlk açılış ve boş sorgu yönlendirme mesajını, eşleşme sonuç kartını,
+    eşleşmeyen numara ise kartsız bir bulunamadı mesajını gösterir.
+    """
+    student_no = request.GET.get("student_no", "")
+    student = find_student(STUDENTS, student_no)
+    if student is not None:
+        message = FOUND_MESSAGE
+    elif student_no:
+        message = NOT_FOUND_MESSAGE
+    else:
+        message = EMPTY_QUERY_MESSAGE
+    return render(
+        request,
+        "students/search.html",
+        {"message": message, "student": student},
+    )
