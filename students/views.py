@@ -13,8 +13,9 @@ def search(request):
 
     İlk açılış ve boş sorgu yönlendirme mesajını, eşleşme sonuç kartını,
     eşleşmeyen numara ise kartsız bir bulunamadı mesajını gösterir.
+    Numaranın çevresindeki boşluklar aramadan önce temizlenir (E1).
     """
-    student_no = request.GET.get("student_no", "")
+    student_no = request.GET.get("student_no", "").strip()
     student = find_student(STUDENTS, student_no)
     if student is not None:
         message = FOUND_MESSAGE
