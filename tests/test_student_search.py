@@ -46,3 +46,18 @@ def test_s3_finds_matching_record_not_the_first_one(students, student_no, full_n
 
 def test_s4_unknown_student_no_returns_none(students):
     assert find_student(students, "99999999") is None
+
+
+# --- S5: Numaranın bir kısmı eşleşme sayılmaz -------------------------------
+
+@pytest.mark.parametrize(
+    "partial_no",
+    [
+        "2026",      # senaryodaki örnek: numaraların ortak başlangıcı
+        "2026000",   # bir hanesi eksik numara
+        "0001",      # 20260001'in sonu
+        "2026004",   # 02026004'ün baştaki sıfırı atılmış hâli
+    ],
+)
+def test_s5_partial_student_no_is_not_a_match(students, partial_no):
+    assert find_student(students, partial_no) is None
