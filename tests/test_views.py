@@ -213,3 +213,15 @@ def test_s4_not_found_message_for_unknown_number(client):
 
 def test_s4_no_result_card_for_unknown_number(client):
     assert_no_result_card(get_page(client, {"student_no": "99999999"}))
+
+
+# --- S6: Boş sorgu → numara giriniz mesajı; sonuç kartı yok ----------------
+
+def test_s6_empty_query_shows_guidance_message(client):
+    page = get_page(client, {"student_no": ""})
+
+    assert page.text_of("search-message") == EMPTY_QUERY_MESSAGE
+
+
+def test_s6_no_result_card_for_empty_query(client):
+    assert_no_result_card(get_page(client, {"student_no": ""}))

@@ -61,3 +61,9 @@ def test_s4_unknown_student_no_returns_none(students):
 )
 def test_s5_partial_student_no_is_not_a_match(students, partial_no):
     assert find_student(students, partial_no) is None
+
+
+# --- S6: Boş sorgu → None ----------------------------------------------------
+
+def test_s6_empty_query_returns_none(students):
+    assert find_student(students, "") is None
