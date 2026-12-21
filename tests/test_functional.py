@@ -149,3 +149,12 @@ class StudentSearchFunctionalTests(unittest.TestCase):
         self.assertEqual(self.message_text(), NOT_FOUND_MESSAGE)
         self.assert_no_result_card()
         self.assertNotIn("Ege Kaya", self.browser.find_element(By.TAG_NAME, "body").text)
+
+    def test_e1_spaces_around_number_are_ignored(self):
+        # Kullanıcı numarayı çevresinde boşluklarla girer (ör. kopyala-yapıştır).
+        self.browser.get(self.base_url + "/")
+        self.search_for("  20260001  ")
+
+        # Boşluklar yok sayılır; Ada Deniz bulunur.
+        self.assertEqual(self.message_text(), FOUND_MESSAGE)
+        self.assert_result_card("20260001", "Ada Deniz")

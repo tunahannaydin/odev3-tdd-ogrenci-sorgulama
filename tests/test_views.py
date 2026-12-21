@@ -225,3 +225,27 @@ def test_s6_empty_query_shows_guidance_message(client):
 
 def test_s6_no_result_card_for_empty_query(client):
     assert_no_result_card(get_page(client, {"student_no": ""}))
+
+
+# --- E1 (ek senaryo): Numaranın çevresindeki boşluklar yok sayılır ---------
+
+@pytest.mark.parametrize(
+    ("query", "student_no", "full_name"),
+    [
+        ("  20260001  ", "20260001", "Ada Deniz"),
+        (" 02026004", "02026004", "Oğuz Eren"),  # temizlik baştaki sıfırı silmez
+    ],
+    ids=["bas-ve-son-bosluk", "bastaki-sifir-korunur"],
+)
+def test_e1_spaces_around_number_are_ignored(client, query, student_no, full_name):
+    page = get_page(client, {"student_no": query})
+
+    assert page.text_of("search-message") == FOUND_MESSAGE
+    assert_result_card(page, student_no, full_name)
+
+
+def test_e1_whitespace_only_query_counts_as_empty(client):
+    page = get_page(client, {"student_no": "   "})
+
+    assert page.text_of("search-message") == EMPTY_QUERY_MESSAGE
+    assert_no_result_card(page)
