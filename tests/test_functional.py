@@ -81,7 +81,9 @@ class StudentSearchFunctionalTests(unittest.TestCase):
         self.assertEqual(card.find_element(By.ID, "result-full-name").text, full_name)
 
     def assert_no_result_card(self):
-        self.assertEqual(self.browser.find_elements(By.ID, "student-result"), [])
+        cards = self.browser.find_elements(By.ID, "student-result")
+        leftover = " | ".join(card.text.replace("\n", " ") for card in cards)
+        self.assertEqual(len(cards), 0, f"Sonuç kartı DOM'da olmamalı: {leftover}")
 
     # --- Senaryolar -----------------------------------------------------------
 
@@ -125,3 +127,25 @@ class StudentSearchFunctionalTests(unittest.TestCase):
         # "Öğrenci bulunamadı." mesajı görünür; sonuç kartı oluşturulmaz.
         self.assertEqual(self.message_text(), NOT_FOUND_MESSAGE)
         self.assert_no_result_card()
+
+    def test_s7_consecutive_searches_update_result_in_same_session(self):
+        # Kullanıcı aynı tarayıcı oturumunda üç sorguyu art arda yapar.
+        self.browser.get(self.base_url + "/")
+
+        # 20260001: Ada Deniz'in kartı görünür.
+        self.search_for("20260001")
+        self.assertEqual(self.message_text(), FOUND_MESSAGE)
+        self.assert_result_card("20260001", "Ada Deniz")
+
+        # 20260002: kart Ege Kaya ile güncellenir; tek kart vardır, Ada Deniz kalmaz.
+        self.search_for("20260002")
+        self.assertEqual(self.message_text(), FOUND_MESSAGE)
+        self.assert_result_card("20260002", "Ege Kaya")
+        self.assertEqual(len(self.browser.find_elements(By.ID, "student-result")), 1)
+        self.assertNotIn("Ada Deniz", self.browser.find_element(By.TAG_NAME, "body").text)
+
+        # 99999999: bulunamadı mesajı görünür ve önceki kart kaldırılır.
+        self.search_for("99999999")
+        self.assertEqual(self.message_text(), NOT_FOUND_MESSAGE)
+        self.assert_no_result_card()
+        self.assertNotIn("Ege Kaya", self.browser.find_element(By.TAG_NAME, "body").text)
